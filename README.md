@@ -72,7 +72,7 @@ From the repository root:
 ```bash
 az account show -o table
 export STUDENT_SUFFIX=aryan4831  # Change if either global name is taken.
-export GITHUB_REPOSITORY=baryan456/CST8915-BestBuy-Final-Project
+export GITHUB_OIDC_SUBJECT='repo:baryan456@329761340/CST8915-BestBuy-Final-Project@1494318572:ref:refs/heads/main'
 bash scripts/provision.sh
 bash scripts/bootstrap.sh
 bash scripts/configure-oidc.sh
@@ -122,7 +122,7 @@ python scripts/demo.py
 kubectl -n bestbuy logs deployment/fulfillment-worker --tail=30
 ```
 
-The script places five small orders, fulfills four, leaves one monitor order ready, and writes the order IDs and expected totals to `demo-evidence.json`. The table below is the expected result from the known order quantities and server prices.
+The script places five small orders, fulfills four, leaves one monitor order ready, and writes the order IDs and expected totals to `demo-evidence.json`. The table below shows the Azure Log Analytics result. It matches the expected totals calculated from the stored order quantities and prices.
 
 | SKU | Fulfilled orders | Units | Revenue |
 | --- | ---: | ---: | ---: |
@@ -135,7 +135,13 @@ The script places five small orders, fulfills four, leaves one monitor order rea
 2. Compare the results with the local evidence file and confirm the unfulfilled monitor order did not contribute its CA$499.98. Its Cosmos DB record should still say `ready`.
 3. Save the live query result, the relevant Cosmos DB records, and the worker log from the same batch for the pitch. Restore the empty list to see the manager’s last-24-hour view.
 
-**Observed validation:** Three local tests passed, covering the order lifecycle, employee authorization, repeated placement, duplicate broker delivery and malformed commands. The two AKS deployment runs are linked above. Live analytics validation is pending.
+**Verified in Azure on December 12, 2026.** Both deployments reported `1/1` ready replicas. The controlled batch placed five orders through the deployed storefront and fulfilled four through the employee endpoint. I used the five IDs below in the Azure Log Analytics query and independently queried the same Cosmos DB records. The fulfilled records matched the KQL totals for all three SKUs. The fifth order (`f0582fc8-b736-4ef1-bf89-2a159f745429`) was still `ready`, had no fulfillment timestamp, and its CA$499.98 was excluded.
+
+```kusto
+let ValidationOrderIds = dynamic(["0c0d56a6-19ac-48eb-b7be-5cd74636ead2","979f621f-e435-40c0-9905-901cdaf90543","09498367-c03e-40c9-b914-24e11aad2d24","e389df50-dd24-4bef-a521-d9cfbddc2b0d","f0582fc8-b736-4ef1-bf89-2a159f745429"]);
+```
+
+Three local tests also passed, covering authorization, repeated placement, duplicate broker delivery, and malformed commands.
 
 ## Troubleshooting
 
