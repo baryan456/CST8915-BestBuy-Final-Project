@@ -94,12 +94,12 @@ Create two public Docker Hub repositories for the images. Create a Docker Hub pe
 | `AZURE_CLUSTER` | `aks-cst8915-bestbuy` or your chosen cluster |
 | `DEPLOY_ENABLED` | `true` after the AKS bootstrap and GitHub settings are ready |
 
-In GitHub **Actions**, run **Storefront** and **Fulfillment worker** on `main`. Each tests the workflow, builds a Docker image, publishes a commit-SHA tag, and verifies the AKS rollout. Open the completed deployment jobs and paste their exact run URLs and image tags into this table.
+In GitHub **Actions**, run **Storefront** and **Fulfillment worker** on `main`. Each tests the workflow, builds a Docker image, publishes a commit-SHA tag, and verifies the AKS rollout. Both deployments below published a commit-tagged image and reported one ready replica on AKS.
 
 | Component | Source | Docker Hub image | Successful build-and-deploy run |
 | --- | --- | --- | --- |
-| Storefront | [app/](app/) | [baryan456/bestbuy-storefront](https://hub.docker.com/r/baryan456/bestbuy-storefront) planned | Pending · [Storefront workflow](../../actions/workflows/storefront.yml) |
-| Fulfillment worker | [worker/](worker/) | [baryan456/bestbuy-fulfillment-worker](https://hub.docker.com/r/baryan456/bestbuy-fulfillment-worker) planned | Pending · [Fulfillment worker workflow](../../actions/workflows/worker.yml) |
+| Storefront | [app/](app/) | [baryan456/bestbuy-storefront @ 28555ae](https://hub.docker.com/r/baryan456/bestbuy-storefront/tags?name=28555ae327cd196aba1cf294c415a92f0836600e) | [Storefront deployment, attempt 3](https://github.com/baryan456/CST8915-BestBuy-Final-Project/actions/runs/49033012029/attempts/3) |
+| Fulfillment worker | [worker/](worker/) | [baryan456/bestbuy-fulfillment-worker @ 28555ae](https://hub.docker.com/r/baryan456/bestbuy-fulfillment-worker/tags?name=28555ae327cd196aba1cf294c415a92f0836600e) | [Fulfillment worker deployment](https://github.com/baryan456/CST8915-BestBuy-Final-Project/actions/runs/49033664394) |
 
 ### 3. Open the deployed storefront
 
@@ -135,9 +135,11 @@ The script places five small orders, fulfills four, leaves one monitor order rea
 2. Compare the results with the local evidence file and confirm the unfulfilled monitor order did not contribute its CA$499.98. Its Cosmos DB record should still say `ready`.
 3. Save the live query result, the relevant Cosmos DB records, and the worker log from the same batch for the pitch. Restore the empty list to see the manager’s last-24-hour view.
 
-**Observed validation:** Three local tests passed, covering the order lifecycle, employee authorization, repeated placement, duplicate broker delivery and malformed commands. The Azure analytics run and the deployment runs still require live evidence.
+**Observed validation:** Three local tests passed, covering the order lifecycle, employee authorization, repeated placement, duplicate broker delivery and malformed commands. The two AKS deployment runs are linked above. Live analytics validation is pending.
 
 ## Troubleshooting
+
+The first Storefront deploy failed at Azure sign-in with `AADSTS700213`. Its GitHub token had an immutable subject that included the repository owner ID and repository ID. I compared that subject with the Azure federated credential, corrected the credential for `main`, and reran the deployment. Both workflows then authenticated and completed their AKS rollouts.
 
 The original Canada Central plan used `Standard_D2s_v5`. The SKU check returned `NotAvailableForSubscription`, and the DSv5 family had zero vCPU quota. I checked AKS versions and VM availability in Belgium Central, then verified 10 available regional vCPUs and 10 available Dalv6 family vCPUs. I switched the provisioning defaults and repriced the estimate for a four-vCPU `Standard_D4als_v6` node.
 
