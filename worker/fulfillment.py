@@ -4,6 +4,7 @@ import os
 import signal
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from threading import Event
 from uuid import UUID
 
@@ -15,6 +16,7 @@ from azure.servicebus.exceptions import ServiceBusError
 
 TRANSITIONS = {"pending": "ready", "fulfillment_requested": "fulfilled"}
 LOG = logging.getLogger(__name__)
+HEARTBEAT = Path('/tmp/bestbuy-worker-heartbeat')
 
 
 def dispatch(orders, sender):
@@ -105,6 +107,7 @@ def main():
                             next_dispatch = time.monotonic() + poll_seconds
                         for message in receiver.receive_messages(max_message_count=1, max_wait_time=2):
                             process(orders, receiver, message)
+                        HEARTBEAT.touch()
                         backoff = 2
         except (ServiceBusError, CosmosHttpResponseError) as error:
             LOG.warning("Fulfillment dependency returned %s. Retrying in %s seconds.", type(error).__name__, backoff)
