@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fulfillment-worker
+  namespace: bestbuy
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  progressDeadlineSeconds: 300
+  selector:
+    matchLabels:
+      app: fulfillment-worker
+  template:
+    metadata:
+      labels:
+        app: fulfillment-worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: fulfillment-worker
+          image: ${IMAGE}
+          envFrom:
+            - configMapRef:
+                name: bestbuy-config
+            - secretRef:
+                name: worker-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 96Mi
+            limits:
+              cpu: 400m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bestbuy
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bestbuy-config
+  namespace: bestbuy
+data:
+  COSMOS_DATABASE: BestBuy
+  COSMOS_CONTAINER: Orders
+  SERVICE_BUS_QUEUE: order-work
+  OUTBOX_POLL_SECONDS: "10"

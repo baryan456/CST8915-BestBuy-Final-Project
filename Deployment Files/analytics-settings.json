@@ -1,0 +1,7 @@
+{
+  "interval": "1m",
+  "namespaceFilteringMode": "Include",
+  "namespaces": ["bestbuy"],
+  "enableContainerLogV2": true,
+  "streams": ["Microsoft-ContainerLogV2"]
+}
