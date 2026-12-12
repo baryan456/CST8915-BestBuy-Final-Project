@@ -1,0 +1,20 @@
+// Keep [] for the last 24 hours of fulfilled sales. For the controlled demo,
+// paste the order IDs printed by scripts/demo.py into this list.
+let ValidationOrderIds = dynamic([]);
+ContainerLogV2
+| where TimeGenerated > ago(2d)
+| where PodNamespace == "bestbuy" and ContainerName == "fulfillment-worker"
+| extend Event = parse_json(LogMessage)
+| where tostring(Event.event) == "order_fulfilled"
+| extend OrderId = tostring(Event.orderId), SKU = tostring(Event.sku),
+         Units = tolong(Event.quantity), RevenueCents = tolong(Event.totalCents),
+         FulfilledAt = todatetime(Event.fulfilledAt)
+| where isnotempty(OrderId) and isnotempty(SKU) and isnotnull(RevenueCents)
+| where iff(array_length(ValidationOrderIds) == 0,
+            FulfilledAt >= ago(24h) and FulfilledAt <= now(),
+            set_has_element(ValidationOrderIds, OrderId))
+| summarize arg_max(TimeGenerated, *) by OrderId
+| summarize FulfilledOrders=count(), UnitsSold=sum(Units), RevenueCents=sum(RevenueCents) by SKU
+| extend RevenueCAD=RevenueCents / 100.0
+| project SKU, FulfilledOrders, UnitsSold, RevenueCents, RevenueCAD
+| order by RevenueCents desc, SKU asc
