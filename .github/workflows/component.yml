@@ -1,0 +1,79 @@
+name: Verify and deploy component
+on:
+  workflow_call:
+    inputs:
+      directory:
+        required: true
+        type: string
+      image:
+        required: true
+        type: string
+      manifest:
+        required: true
+        type: string
+      deployment:
+        required: true
+        type: string
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r app/requirements.txt -r worker/requirements.txt
+      - run: python -m unittest scripts.test_workflow -v
+      - name: Build container locally
+        env:
+          COMPONENT_DIR: ${{ inputs.directory }}
+        run: docker build "$COMPONENT_DIR"
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-${{ inputs.deployment }}
+      cancel-in-progress: false
+    env:
+      IMAGE: ${{ vars.DOCKERHUB_USERNAME }}/${{ inputs.image }}:${{ github.sha }}
+      COMPONENT_DIR: ${{ inputs.directory }}
+      MANIFEST: ${{ inputs.manifest }}
+      DEPLOYMENT: ${{ inputs.deployment }}
+      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      AZURE_CLUSTER: ${{ vars.AZURE_CLUSTER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and publish image
+        run: |
+          docker build --tag "$IMAGE" "$COMPONENT_DIR"
+          docker push "$IMAGE"
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: latest
+      - name: Connect to AKS
+        run: |
+          az aks get-credentials -g "$AZURE_RESOURCE_GROUP" -n "$AZURE_CLUSTER" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
+      - name: Apply manifest and verify rollout
+        run: |
+          sed 's|${IMAGE}|'"$IMAGE"'|g' "Deployment Files/$MANIFEST" | kubectl apply -f -
+          kubectl -n bestbuy rollout status "deployment/$DEPLOYMENT" --timeout=300s
+          kubectl -n bestbuy get "deployment/$DEPLOYMENT" -o 'custom-columns=NAME:.metadata.name,READY:.status.readyReplicas,IMAGE:.spec.template.spec.containers[0].image'

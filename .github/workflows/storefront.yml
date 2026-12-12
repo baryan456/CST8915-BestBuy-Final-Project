@@ -1,0 +1,20 @@
+name: Storefront
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['app/**', 'scripts/test_workflow.py', 'Deployment Files/storefront.yaml', '.github/workflows/storefront.yml', '.github/workflows/component.yml']
+  push:
+    branches: [main]
+    paths: ['app/**', 'scripts/test_workflow.py', 'Deployment Files/storefront.yaml', '.github/workflows/storefront.yml', '.github/workflows/component.yml']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  storefront:
+    uses: ./.github/workflows/component.yml
+    with:
+      directory: app
+      image: bestbuy-storefront
+      manifest: storefront.yaml
+      deployment: storefront
+    secrets: inherit

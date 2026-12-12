@@ -1,0 +1,20 @@
+name: Fulfillment worker
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['worker/**', 'scripts/test_workflow.py', 'Deployment Files/worker.yaml', '.github/workflows/worker.yml', '.github/workflows/component.yml']
+  push:
+    branches: [main]
+    paths: ['worker/**', 'scripts/test_workflow.py', 'Deployment Files/worker.yaml', '.github/workflows/worker.yml', '.github/workflows/component.yml']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  worker:
+    uses: ./.github/workflows/component.yml
+    with:
+      directory: worker
+      image: bestbuy-fulfillment-worker
+      manifest: worker.yaml
+      deployment: fulfillment-worker
+    secrets: inherit
