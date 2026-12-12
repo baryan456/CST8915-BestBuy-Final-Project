@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 : "${STUDENT_SUFFIX:?Set STUDENT_SUFFIX to a globally unique lowercase suffix, such as aryan4831}"
-AZURE_REGION="${AZURE_REGION:-canadacentral}"
+AZURE_REGION="${AZURE_REGION:-belgiumcentral}"
+AKS_NODE_SIZE="${AKS_NODE_SIZE:-Standard_D4als_v6}"
 AZURE_RESOURCE_GROUP="${AZURE_RESOURCE_GROUP:-rg-cst8915-bestbuy}"
 AZURE_CLUSTER="${AZURE_CLUSTER:-aks-cst8915-bestbuy}"
 COSMOS_ACCOUNT="cosmos-bestbuy-${STUDENT_SUFFIX}"
@@ -27,7 +28,7 @@ az monitor log-analytics workspace create -g "$AZURE_RESOURCE_GROUP" -n "$WORKSP
   -l "$AZURE_REGION" --sku PerGB2018 --retention-time 30 --output none
 workspace_id="$(az monitor log-analytics workspace show -g "$AZURE_RESOURCE_GROUP" -n "$WORKSPACE" --query id -o tsv)"
 az aks create -g "$AZURE_RESOURCE_GROUP" -n "$AZURE_CLUSTER" -l "$AZURE_REGION" \
-  --tier free --node-count 1 --node-vm-size Standard_D2s_v5 \
+  --tier free --node-count 1 --node-vm-size "$AKS_NODE_SIZE" \
   --node-osdisk-type Managed --node-osdisk-size 32 \
   --network-plugin azure --network-plugin-mode overlay --outbound-type loadBalancer \
   --enable-managed-identity --enable-aad --enable-azure-rbac --generate-ssh-keys --output none

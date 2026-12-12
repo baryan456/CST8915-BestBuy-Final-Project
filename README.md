@@ -43,27 +43,27 @@ flowchart TB
 
 ## Estimated monthly cost at 10,000 orders
 
-**Canada Central, CA$157.28 per month**, before taxes and student credits. Rates were retrieved on December 12, 2026 using the [Azure Retail Prices API in CAD](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices). Dollar amounts are shown rounded to cents. The estimate assumes 730 hours, one on-demand Linux node, 10,000 placed and fulfilled orders, 1 GB of average Cosmos storage including indexes, 5 million request units, one outbound rule, 10 GB processed, and 6 GB of retained billable-ingestion volume before the 5 GB monthly Analytics Logs allowance. The allowance is assumed available to this billing account. If it is already consumed, the same usage costs **CA$177.03 per month**. The order volume is an estimation scenario.
+**Belgium Central, CA$249.42 per month**, before taxes and student credits. Rates were retrieved on December 12, 2026 using the [Azure Retail Prices API in CAD](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices). Dollar amounts are shown rounded to cents. The estimate assumes 730 hours, one on-demand Linux node, 10,000 placed and fulfilled orders, 1 GB of average Cosmos storage including indexes, 5 million request units, one outbound rule, 10 GB processed, and 6 GB of retained billable-ingestion volume before the 5 GB monthly Analytics Logs allowance. The allowance is assumed available to this billing account. If it is already consumed, the same usage costs **CA$270.83 per month**. The order volume is an estimation scenario.
 
 | Service and meter | Monthly calculation in CAD | CAD/month |
 | --- | ---: | ---: |
 | [AKS Free cluster management](https://learn.microsoft.com/azure/aks/free-standard-pricing-tiers) | Free control plane | 0.00 |
-| [Azure Virtual Machines](https://azure.microsoft.com/en-ca/pricing/details/virtual-machines/linux/), Linux Standard_D2s_v5 | 730 × 0.1532 | 111.84 |
-| [Azure Managed Disks](https://azure.microsoft.com/en-ca/pricing/details/managed-disks/), Premium SSD P4 LRS | 1 × 7.5583 | 7.56 |
+| [Azure Virtual Machines](https://azure.microsoft.com/en-ca/pricing/details/virtual-machines/linux/), Linux Standard_D4als_v6 | 730 × 0.2777 | 202.72 |
+| [Azure Managed Disks](https://azure.microsoft.com/en-ca/pricing/details/managed-disks/), Premium SSD P4 LRS | 1 × 8.3129 | 8.31 |
 | [Azure Load Balancer](https://azure.microsoft.com/en-ca/pricing/details/load-balancer/), regional Standard | 730 × 0.0358 + 10 GB × 0.0072, using the public global retail meter for regional Standard | 26.21 |
 | [Azure Virtual Network and IP addresses](https://azure.microsoft.com/en-ca/pricing/details/ip-addresses/), Standard static IPv4 | 730 × 0.0072 | 5.26 |
 | [Azure Bandwidth](https://azure.microsoft.com/en-ca/pricing/details/bandwidth/) | Up to 10 GB internet egress, within the first 100 GB allowance | 0.00 |
 | [Azure Service Bus](https://azure.microsoft.com/en-ca/pricing/details/service-bus/), Basic | 1.5 million operations × 0.0716 per million | 0.11 |
-| [Azure Cosmos DB](https://azure.microsoft.com/en-ca/pricing/details/cosmos-db/), serverless | 5 million RU × 0.3937 per million + 1 GB × 0.3937 | 2.36 |
-| [Azure Monitor Log Analytics](https://azure.microsoft.com/en-ca/pricing/details/monitor/), PAYG Analytics Logs | (6 − 5) GB × 3.9509, workspace retains 30 days | 3.95 |
+| [Azure Cosmos DB](https://azure.microsoft.com/en-ca/pricing/details/cosmos-db/), serverless | 5 million RU × 0.4366 per million + 1 GB × 0.3579 | 2.54 |
+| [Azure Monitor Log Analytics](https://azure.microsoft.com/en-ca/pricing/details/monitor/), PAYG Analytics Logs | (6 − 5) GB × 4.2802, workspace retains 30 days | 4.28 |
 | Microsoft Entra ID managed identity | Azure resource identity operation has no separate charge in this estimate | 0.00 |
-| **Total** | **Sum before rounding individual lines** | **157.28** |
+| **Total** | **Sum before rounding individual lines** | **249.42** |
 
 The broker budget includes two commands per order, settlement, retries and idle receive requests. The worker checks Cosmos for dispatchable orders every 10 seconds, or about 263,000 checks per month. The 5 million RU estimate also covers app reads, indexed queries, updates and readiness checks. Measure actual RU consumption and ingestion after deployment. GitHub and Docker Hub are external to the Azure estimate.
 
 ## Deployment
 
-Use a Bash terminal such as Azure Cloud Shell for the Azure scripts. Use Azure CLI and kubectl, a subscription that can provision the listed services, and access to assign Azure roles on the AKS cluster. For the demo port-forward, use kubectl on the computer running your browser.
+Use a Bash terminal such as Git Bash on Windows or Azure Cloud Shell for the Azure scripts. Use Azure CLI and kubectl, a subscription that can provision the listed services, and access to assign Azure roles on the AKS cluster. For the demo port-forward, use kubectl on the computer running your browser.
 
 ### 1. Provision and configure Azure
 
@@ -78,7 +78,7 @@ bash scripts/bootstrap.sh
 bash scripts/configure-oidc.sh
 ```
 
-The default Azure resource group is `rg-cst8915-bestbuy` and the AKS cluster is `aks-cst8915-bestbuy`. The provisioning script creates a managed Service Bus queue, serverless Cosmos container partitioned on `/id`, a Log Analytics workspace, and a monitored AKS cluster. The bootstrap script prompts for an employee key, applies [the namespace and ConfigMap](Deployment%20Files/config.yaml), and creates two Kubernetes Secrets using the Azure connection strings. Keep the employee key available for the demo.
+The scripts default to Belgium Central. AKS uses one Linux `Standard_D4als_v6` node. The default Azure resource group is `rg-cst8915-bestbuy` and the AKS cluster is `aks-cst8915-bestbuy`. The provisioning script creates a managed Service Bus queue, serverless Cosmos container partitioned on `/id`, a Log Analytics workspace, and a monitored AKS cluster. The bootstrap script prompts for an employee key, applies [the namespace and ConfigMap](Deployment%20Files/config.yaml), and creates two Kubernetes Secrets using the Azure connection strings. Keep the employee key available for the demo.
 
 ### 2. Enable CI/CD
 
@@ -138,6 +138,8 @@ The script places five small orders, fulfills four, leaves one monitor order rea
 **Observed validation:** Three local tests passed, covering the order lifecycle, employee authorization, repeated placement, duplicate broker delivery and malformed commands. The Azure analytics run and the deployment runs still require live evidence.
 
 ## Troubleshooting
+
+The original Canada Central plan used `Standard_D2s_v5`. The SKU check returned `NotAvailableForSubscription`, and the DSv5 family had zero vCPU quota. I checked AKS versions and VM availability in Belgium Central, then verified 10 available regional vCPUs and 10 available Dalv6 family vCPUs. I switched the provisioning defaults and repriced the estimate for a four-vCPU `Standard_D4als_v6` node.
 
 The worker can receive the same fulfillment command more than once when the database commit succeeds before queue settlement. I replayed that case in the local verification and checked that Cosmos kept the original fulfillment timestamp. The log records contained the same order ID and amount. The query groups by order ID before summing revenue.
 

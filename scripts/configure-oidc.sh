@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 : "${GITHUB_REPOSITORY:?Set GITHUB_REPOSITORY to the owner/repository of your submission repo}"
-AZURE_REGION="${AZURE_REGION:-canadacentral}"
+AZURE_REGION="${AZURE_REGION:-belgiumcentral}"
 AZURE_RESOURCE_GROUP="${AZURE_RESOURCE_GROUP:-rg-cst8915-bestbuy}"
 AZURE_CLUSTER="${AZURE_CLUSTER:-aks-cst8915-bestbuy}"
 IDENTITY_NAME=bestbuy-github-deploy
