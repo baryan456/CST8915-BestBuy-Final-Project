@@ -4,6 +4,9 @@ CST8915 final project · Aryan Banoth
 
 This prototype follows an electronics order from checkout to fulfillment. Customers get a tracking ID, employees fulfill orders at the employee desk, and managers can see which products brought in the most revenue from fulfilled orders.
 
+## Manager pitch
+[YouTube demo](https://youtu.be/cBqLeq3Tlnk).
+
 ## Architecture
 
 ```mermaid
@@ -173,10 +176,6 @@ The script writes the new order IDs and expected totals to `demo-evidence.json`.
 **A queue command can arrive twice.** I replayed a fulfillment command in a local test and checked that the original Cosmos DB timestamp stayed the same. Both logs carried the same order ID and amount, so the KQL groups events by order ID before summing revenue.
 
 If an order stays `pending`, start with `kubectl -n bestbuy logs deployment/fulfillment-worker` and check the active and dead-letter message counts. If the order is fulfilled but the sales query returns nothing, compare the worker log with the events that have arrived in Log Analytics.
-
-## Manager pitch
-
-[Watch the manager pitch on YouTube](https://youtu.be/cBqLeq3Tlnk). The [recording guide](PITCH.md) covers the live order, sales validation, deployment workflow, and cost discussion. The pitch has a 15-minute limit.
 
 ## Starter code and AI disclosure
 
