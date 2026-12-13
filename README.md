@@ -5,7 +5,7 @@ CST8915 final project · Aryan Banoth
 This prototype follows an electronics order from checkout to fulfillment. Customers get a tracking ID, employees fulfill orders at the employee desk, and managers can see which products brought in the most revenue from fulfilled orders.
 
 ## Manager pitch
-[YouTube demo](https://youtu.be/cBqLeq3Tlnk).
+[YouTube demo](https://youtu.be/cBqLeq3Tlnk)
 
 ## Architecture
 
