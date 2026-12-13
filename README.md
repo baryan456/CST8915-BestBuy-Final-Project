@@ -176,7 +176,7 @@ If an order stays `pending`, start with `kubectl -n bestbuy logs deployment/fulf
 
 ## Manager pitch
 
-YouTube link pending. The [recording guide](PITCH.md) covers the live order, sales validation, deployment workflow, and cost discussion. The pitch has a 15-minute limit.
+[Watch the manager pitch on YouTube](https://youtu.be/cBqLeq3Tlnk). The [recording guide](PITCH.md) covers the live order, sales validation, deployment workflow, and cost discussion. The pitch has a 15-minute limit.
 
 ## Starter code and AI disclosure
 
