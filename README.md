@@ -126,10 +126,10 @@ The script places five small orders, fulfills four, leaves one monitor order rea
 
 | SKU | Fulfilled orders | Units | Revenue |
 | --- | ---: | ---: | ---: |
-| keyboard | 2 | 3 | CA$269.97 |
-| monitor | 1 | 1 | CA$249.99 |
-| headphones | 1 | 1 | CA$129.99 |
-| **Total** | **4** | **5** | **CA$649.95** |
+| keyboard | 3 | 4 | CA$359.96 |
+| monitor | 2 | 3 | CA$749.99 |
+| headphones | 2 | 2 | CA$259.98 |
+| **Total** | **7** | **9** | **CA$1369.91** |
 
 1. In Azure, open the project Log Analytics workspace and choose **Logs**. Open [the KQL query](analytics/fulfilled-sales.kql), replace its `ValidationOrderIds` declaration with the line printed by the script, and run it. Use a portal time picker of at least two days. Allow time for new workspace logs to arrive.
 2. Compare the results with the local evidence file and confirm the unfulfilled monitor order did not contribute its CA$499.98. Its Cosmos DB record should still say `ready`.
