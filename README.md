@@ -182,4 +182,6 @@ If an order stays `pending`, start with `kubectl -n bestbuy logs deployment/fulf
 
 This project uses an original Flask storefront and Python fulfillment worker. I used no Pet Store source files. [Course assignment](https://github.com/ramymohamed10/26F_Final_Project_Assignment)
 
-I used [OpenAI ChatGPT](https://chatgpt.com/) to help design and write the app, Azure setup, workflows, tests, KQL, cost estimate, and documentation. The deployment and sales results above come from live Azure runs.
+I provisioned the Azure resources, configured Kubernetes and the Azure deployment identity, set up the Docker Hub repositories and GitHub Actions settings, and recorded the manager pitch. I also reviewed the stored orders and sales results in the Azure portal.
+
+I used [OpenAI ChatGPT](https://chatgpt.com/) to help design and implement the app, write the deployment scripts, workflows, tests, KQL, cost estimate, and documentation, and troubleshoot and verify the live deployment.
